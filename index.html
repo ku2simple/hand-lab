@@ -177,7 +177,7 @@ dialog li{margin:5px 0}dialog small{display:block;margin:16px 0;font-size:14px}
   <p>On Activation energy, 1 and 2 show a weak and a strong collision. Space pauses, S changes the animation speed, E moves the next electron, A completes the bonding, B goes back a step, P takes a picture, N starts again, M opens the menu, C hides the captions so pupils can predict, F is full screen, H is the start menu.</p>
   <h3>If your hands are not picked up</h3>
   <p>Put a light in front of you, keep your hands apart from your face, and start about 1 metre away. If fast collisions are hard to reach, turn up Hand speed.</p>
-  <small>The camera picture is processed on this computer. It is not recorded or sent anywhere, and it is never in your pictures. Pictures stay in this browser until you delete them, and the page works without the internet. Hand speed is converted to a made-up scale; the energies in the captions are real values. Hand tracking: MediaPipe Hands by Google, Apache License 2.0. The full licence is inside this file. Hand Lab version 1.0.</small>
+  <small>The camera picture is processed on this computer. It is not recorded or sent anywhere, and it is never in your pictures. Pictures stay in this browser until you delete them, and the page works without the internet. Hand speed is converted to a made-up scale; the energies in the captions are real values. Hand tracking: MediaPipe Hands by Google, Apache License 2.0. The full licence is inside this file. Hand Lab version 1.0.1.</small>
   <form method="dialog"><button class="main">Close</button></form>
 </dialog>
 
@@ -1455,7 +1455,7 @@ function frame(now){
   g.clearRect(0,0,L.W,L.H); const both=useCamera(dt,now), frozen=shoot1.ready>0||shoot1.after>0;
   const zooming=!both&&useZoom(now);
   if(!zooming&&!frozen) useTiles(); else shown=layTiles(); if(!both){ useDwell(dt); useThumb(dt) } const was=slots.map(q=>q.gesture); if(both||zooming) slots.forEach(q=>q.gesture='none');       // framing a picture never moves anything
-  inWorld(()=>{ if(!paused&&!menu&&!frozen) L.topic.update(dt,L.hands); if(both||zooming) slots.forEach((q,i)=>q.gesture=was[i]); g.save(); g.translate(V.x,V.y); g.scale(V.s,V.s); L.topic.draw(g); g.restore() }); drawTiles(); if(L.cameraOn) slots.forEach(skeleton);
+  inWorld(()=>{ if(!paused&&!menu&&!frozen) L.topic.update(dt,L.hands); if(both||zooming) slots.forEach((q,i)=>q.gesture=was[i]); g.save(); g.translate(V.x,V.y); g.scale(V.s,V.s); L.topic.draw(g); g.restore() }); drawTiles(); if(L.cameraOn) slots.forEach(skeleton); if(mouse?.gone) mouse=null;
   requestAnimationFrame(frame);
 }
 /* mouse, pen and touch act as a pinching hand */
@@ -1463,7 +1463,7 @@ let ghost=null;
 const at=e=>{ const b=cv.getBoundingClientRect(); return {x:e.clientX-b.left,y:e.clientY-b.top} };
 cv.onpointerdown=e=>{ cv.setPointerCapture(e.pointerId); const p=at(e); mouse={...p,ux:p.x,uy:p.y,gesture:'pinch',fresh:true,tap:true,lost:false} };
 cv.onpointermove=e=>{ const p=at(e); ghost={ux:p.x,uy:p.y}; if(mouse) Object.assign(mouse,p,{ux:p.x,uy:p.y}) }; cv.onpointerleave=()=>{ ghost=null };
-cv.onpointerup=cv.onpointercancel=()=>{ mouse=null };
+cv.onpointerup=cv.onpointercancel=()=>{ if(mouse?.tap) mouse.gone=true; else mouse=null };      // a very quick click still waits for the next frame to be seen
 const flip=b=>{ const v=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',v); return v };
 $('start').onclick=start; $('again').onclick=()=>L.topic.reset(); $('clear').onclick=()=>L.topic.clear();
 $('pause').onchange=e=>{ paused=e.target.checked; menu=false; e.target.blur() };
